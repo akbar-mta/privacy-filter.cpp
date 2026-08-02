@@ -40,6 +40,11 @@ const char * pf_last_error(const pf_ctx * ctx);
 // overlapping windows; must be > 2 * 1024 (the stitch halo) to window.
 void pf_set_window(pf_ctx * ctx, int32_t max_forward_tokens);
 
+// MoE FFN token-chunk size per forward pass (default 4096). Smaller values reduce
+// peak activation memory at the cost of extra graph overhead. Must be positive.
+// Env var PF_MOE_CHUNK overrides this setting.
+void pf_set_moe_chunk(pf_ctx * ctx, int32_t chunk);
+
 // text -> entities. Returns 0 on success; *out is malloc'd, free with
 // pf_entities_free. Entities scoring below threshold are dropped.
 int  pf_classify(pf_ctx * ctx, const char * text, size_t len, float threshold,

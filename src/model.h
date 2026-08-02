@@ -54,6 +54,8 @@ struct model {
     ggml_backend_buffer_t weights_buf = nullptr;  // CPU zero-copy wrapper or device buffer
     ggml_context *        device_ctx  = nullptr;  // device tensor mirror (non-CPU)
 
+    int32_t moe_chunk = 4096;  // MoE FFN token-chunk size; env var PF_MOE_CHUNK overrides
+
     std::string error;
 
     bool load(const std::string & gguf_path, const std::string & device, int n_threads);
@@ -61,6 +63,7 @@ struct model {
     ~model() { release(); }
 
     const hparams & hp() const { return file.hp; }
+    void set_moe_chunk(int32_t chunk) { moe_chunk = chunk; }
 
     // Single forward pass over ids[0..n): logits out is [n, n_cls] row-major.
     // If taps != nullptr, capture every named tap (slower: marks them as

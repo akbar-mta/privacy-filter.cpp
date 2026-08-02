@@ -182,8 +182,8 @@ bool model::forward(const int32_t * ids, int64_t n, std::vector<float> & logits,
     // exact (no halo) and bounds the mul_mat_id activation scratch (a Vulkan
     // single-buffer limit). Default = the forward window, so it is inert at the
     // default window (n <= W) yet keeps a larger window (single-pass long docs)
-    // from OOMing. 0 disables.
-    const int     moe_chunk = std::getenv("PF_MOE_CHUNK") ? std::atoi(std::getenv("PF_MOE_CHUNK")) : 4096;
+    // from OOMing. 0 disables. Env var PF_MOE_CHUNK overrides set_moe_chunk().
+    const int     moe_chunk = std::getenv("PF_MOE_CHUNK") ? std::atoi(std::getenv("PF_MOE_CHUNK")) : this->moe_chunk;
 
     // ~45 nodes/layer * 8 layers + inputs/head; generous fixed bound. MoE chunking
     // multiplies the FFN node count by the number of chunks.

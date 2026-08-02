@@ -43,6 +43,10 @@ void pf_set_window(pf_ctx * ctx, int32_t max_forward_tokens) {
     if (ctx) ctx->max_forward_tokens = max_forward_tokens;
 }
 
+void pf_set_moe_chunk(pf_ctx * ctx, int32_t chunk) {
+    if (ctx && chunk > 0) ctx->m.set_moe_chunk(chunk);
+}
+
 int pf_classify(pf_ctx * ctx, const char * text, size_t len, float threshold,
                 pf_entity ** out, size_t * n_out) {
     if (out) *out = nullptr;
