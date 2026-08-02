@@ -40,7 +40,9 @@ Built as part of the normal CMake configure (`PF_BUILD_SERVER=ON` by default):
       -d '{"text":"John Doe"}'
 
     {
+      "inference_time_ms": 42,
       "tokens": 4,
+      "speed_tokens_per_second": 95.2,
       "entities": [
         {"entity_group":"first_name","start":0,"end":4,"score":0.998,"text":"John"}
       ]
@@ -52,7 +54,7 @@ Built as part of the normal CMake configure (`PF_BUILD_SERVER=ON` by default):
       -H "Content-Type: application/json" \
       -d '{"text":"John Doe john@gmail.com"}'
 
-    {"text":"<FIRST_NAME> <LAST_NAME> <EMAIL>"}
+    {"inference_time_ms":45,"speed_bytes_per_second":488.9,"text":"<FIRST_NAME> <LAST_NAME> <EMAIL>"}
 
 ### Errors
 

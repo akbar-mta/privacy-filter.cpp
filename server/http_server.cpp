@@ -1,6 +1,7 @@
 #include "http_server.h"
 #include "dto.h"
 
+#include <chrono>
 #include <cstdio>
 #include <nlohmann/json.hpp>
 
@@ -55,15 +56,19 @@ void HttpServer::register_routes() {
         std::vector<Entity> entities;
         size_t              n_tokens = 0;
         std::string         error;
+        auto start = std::chrono::steady_clock::now();
         if (!service_.classify(text, default_threshold_, entities, n_tokens, error)) {
             res.status = 500;
             res.set_content(make_error("MODEL_ERROR", error).dump(), "application/json");
             std::fprintf(stderr, "  error: %s\n", error.c_str());
             return;
         }
-        res.set_content(json{ { "tokens", n_tokens }, { "entities", entities } }.dump(),
+        auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now() - start).count();
+        double speed_tps = (elapsed_ms > 0) ? (n_tokens * 1000.0 / elapsed_ms) : 0.0;
+        res.set_content(json{ { "inference_time_ms", elapsed_ms }, { "tokens", n_tokens }, { "speed_tokens_per_second", speed_tps }, { "entities", entities } }.dump(),
                          "application/json");
-        std::fprintf(stderr, "  → %zu tokens, %zu entities\n", n_tokens, entities.size());
+        std::fprintf(stderr, "  → %zu tokens, %zu entities, %lld ms, %.1f tok/s\n", n_tokens, entities.size(), elapsed_ms, speed_tps);
     });
 
     svr_.Post("/redact", [this](const httplib::Request & req, httplib::Response & res) {
@@ -77,14 +82,18 @@ void HttpServer::register_routes() {
         }
         std::fprintf(stderr, "POST /redact — %zu bytes\n", text.size());
         std::string redacted, error;
+        auto start = std::chrono::steady_clock::now();
         if (!service_.redact(text, default_threshold_, redacted, error)) {
             res.status = 500;
             res.set_content(make_error("MODEL_ERROR", error).dump(), "application/json");
             std::fprintf(stderr, "  error: %s\n", error.c_str());
             return;
         }
-        res.set_content(json{ { "text", redacted } }.dump(), "application/json");
-        std::fprintf(stderr, "  → %zu bytes\n", redacted.size());
+        auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now() - start).count();
+        double speed_tps = (elapsed_ms > 0) ? (text.size() * 1000.0 / elapsed_ms) : 0.0;
+        res.set_content(json{ { "inference_time_ms", elapsed_ms }, { "speed_bytes_per_second", speed_tps }, { "text", redacted } }.dump(), "application/json");
+        std::fprintf(stderr, "  → %zu bytes, %lld ms, %.1f B/s\n", redacted.size(), elapsed_ms, speed_tps);
     });
 }
 
