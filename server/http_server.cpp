@@ -68,7 +68,7 @@ void HttpServer::register_routes() {
         double speed_tps = (elapsed_ms > 0) ? (n_tokens * 1000.0 / elapsed_ms) : 0.0;
         res.set_content(json{ { "inference_time_ms", elapsed_ms }, { "tokens", n_tokens }, { "speed_tokens_per_second", speed_tps }, { "entities", entities } }.dump(),
                          "application/json");
-        std::fprintf(stderr, "  → %zu tokens, %zu entities, %lld ms, %.1f tok/s\n", n_tokens, entities.size(), elapsed_ms, speed_tps);
+        std::fprintf(stderr, "  → %zu tokens, %zu entities, %lld ms, %.1f tok/s\n", n_tokens, entities.size(), (long long)elapsed_ms, speed_tps);
     });
 
     svr_.Post("/redact", [this](const httplib::Request & req, httplib::Response & res) {
@@ -93,7 +93,7 @@ void HttpServer::register_routes() {
             std::chrono::steady_clock::now() - start).count();
         double speed_tps = (elapsed_ms > 0) ? (text.size() * 1000.0 / elapsed_ms) : 0.0;
         res.set_content(json{ { "inference_time_ms", elapsed_ms }, { "speed_bytes_per_second", speed_tps }, { "text", redacted } }.dump(), "application/json");
-        std::fprintf(stderr, "  → %zu bytes, %lld ms, %.1f B/s\n", redacted.size(), elapsed_ms, speed_tps);
+        std::fprintf(stderr, "  → %zu bytes, %lld ms, %.1f B/s\n", redacted.size(), (long long)elapsed_ms, speed_tps);
     });
 }
 
