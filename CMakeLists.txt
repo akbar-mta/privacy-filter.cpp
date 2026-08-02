@@ -12,6 +12,7 @@ option(PF_FUZZ   "Build libFuzzer targets (clang only)" OFF)
 # project and link the pf lib without pulling in the CLI/bench/test tree.
 option(PF_BUILD_TOOLS "Build pf-cli and pf-bench" ON)
 option(PF_BUILD_TESTS "Build the test suite"      ON)
+option(PF_BUILD_SERVER "Build the pf-server REST API executable" ON)
 set(PF_FUZZ_SANITIZERS "fuzzer,address,undefined" CACHE STRING
     "Sanitizers for fuzz builds")
 
@@ -71,6 +72,10 @@ if (PF_BUILD_TOOLS)
     # for de-windowing; see docs/cpu-perf.md. Args: [block] [tokens].
     add_executable(pf-banded-proto bench/banded_attn_proto.cpp)
     target_link_libraries(pf-banded-proto PRIVATE ggml)
+endif()
+
+if (PF_BUILD_SERVER)
+    add_subdirectory(server)
 endif()
 
 if (PF_FUZZ)
