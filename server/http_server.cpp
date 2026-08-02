@@ -50,13 +50,15 @@ void HttpServer::register_routes() {
             return;
         }
         std::vector<Entity> entities;
+        size_t              n_tokens = 0;
         std::string         error;
-        if (!service_.classify(text, default_threshold_, entities, error)) {
+        if (!service_.classify(text, default_threshold_, entities, n_tokens, error)) {
             res.status = 500;
             res.set_content(make_error("MODEL_ERROR", error).dump(), "application/json");
             return;
         }
-        res.set_content(json(entities).dump(), "application/json");
+        res.set_content(json{ { "tokens", n_tokens }, { "entities", entities } }.dump(),
+                         "application/json");
     });
 
     svr_.Post("/redact", [this](const httplib::Request & req, httplib::Response & res) {

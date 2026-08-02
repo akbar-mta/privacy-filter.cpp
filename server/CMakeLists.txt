@@ -23,7 +23,7 @@ FetchContent_MakeAvailable(httplib json)
 # Pure, model-free redaction splicing -- linked into both pf-server and its test.
 add_library(pf-server-redact STATIC redact.cpp)
 target_include_directories(pf-server-redact PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(pf-server-redact PUBLIC nlohmann_json::nlohmann_json)
+target_link_libraries(pf-server-redact PUBLIC pf nlohmann_json::nlohmann_json)
 target_compile_options(pf-server-redact PRIVATE -Wall -Wextra)
 
 add_executable(pf-server

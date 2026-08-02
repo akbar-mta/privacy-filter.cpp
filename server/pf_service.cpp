@@ -27,7 +27,8 @@ void PrivacyFilterService::shutdown() {
 }
 
 bool PrivacyFilterService::classify(const std::string & text, float threshold,
-                                     std::vector<Entity> & out, std::string & error) {
+                                     std::vector<Entity> & out, size_t & n_tokens,
+                                     std::string & error) {
     std::shared_lock lock(lifecycle_mutex_);
     if (!ctx_) {
         error = "model not loaded";
@@ -39,6 +40,17 @@ bool PrivacyFilterService::classify(const std::string & text, float threshold,
     // classify() actually runs inference at a time even though several may
     // hold the shared lifecycle lock simultaneously.
     std::lock_guard<std::mutex> infer_lock(infer_mutex_);
+
+    int32_t * tok_ids     = nullptr;
+    int32_t * tok_offsets = nullptr;
+    n_tokens = 0;
+    if (pf_tokenize(ctx_, text.data(), text.size(), &tok_ids, &tok_offsets, &n_tokens) != 0) {
+        const char * err = pf_last_error(ctx_);
+        error = err ? err : "tokenize failed";
+        return false;
+    }
+    pf_buf_free(tok_ids);
+    pf_buf_free(tok_offsets);
 
     pf_entity * ents  = nullptr;
     size_t      n_ents = 0;
@@ -72,7 +84,8 @@ bool PrivacyFilterService::classify(const std::string & text, float threshold,
 bool PrivacyFilterService::redact(const std::string & text, float threshold,
                                    std::string & out, std::string & error) {
     std::vector<Entity> entities;
-    if (!classify(text, threshold, entities, error)) return false;
+    size_t               n_tokens = 0;
+    if (!classify(text, threshold, entities, n_tokens, error)) return false;
     out = apply_redaction(text, std::move(entities));
     return true;
 }

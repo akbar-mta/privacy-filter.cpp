@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Minimal pf-server client example.
 
-    python examples/pf_server_client.py --base-url http://localhost:8080 --text "John Doe"
+    python examples/pf_server_client.py --base-url http://localhost:8000 --text "John Doe"
 """
 import argparse
 import json
@@ -17,12 +17,13 @@ def post_json(url: str, payload: dict) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base-url", default="http://localhost:8080")
+    parser.add_argument("--base-url", default="http://localhost:8000")
     parser.add_argument("--text", required=True)
     args = parser.parse_args()
 
-    entities = post_json(f"{args.base_url}/classify", {"text": args.text})
-    print("entities:", json.dumps(entities, indent=2))
+    result = post_json(f"{args.base_url}/classify", {"text": args.text})
+    print("tokens:", result["tokens"])
+    print("entities:", json.dumps(result["entities"], indent=2))
 
     redacted = post_json(f"{args.base_url}/redact", {"text": args.text})
     print("redacted:", redacted["text"])

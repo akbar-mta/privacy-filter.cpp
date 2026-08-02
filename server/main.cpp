@@ -1,6 +1,6 @@
 // pf-server — REST API for privacy-filter.cpp.
 //   pf-server --model <model.gguf> [--device cpu|cuda|gpu|vulkan] [--threads N]
-//             [--window N] [--threshold F] [--port 8080] [--host 0.0.0.0]
+//             [--window N] [--threshold F] [--port 8000] [--host 0.0.0.0]
 #include "http_server.h"
 #include "pf_service.h"
 
@@ -21,7 +21,7 @@ extern "C" void handle_signal(int) {
 
 int main(int argc, char ** argv) {
     std::string model_path, device = "cpu", host = "0.0.0.0";
-    int         threads = 0, port = 8080;
+    int         threads = 0, port = 8000;
     int32_t     window  = 4096;
     float       threshold = 0.5f;
 
@@ -48,7 +48,7 @@ int main(int argc, char ** argv) {
         std::fprintf(stderr,
             "usage: pf-server --model <model.gguf> [--device cpu|cuda|gpu|vulkan]\n"
             "                 [--threads N] [--window N] [--threshold F]\n"
-            "                 [--port 8080] [--host 0.0.0.0]\n");
+            "                 [--port 8000] [--host 0.0.0.0]\n");
         return 2;
     }
 

@@ -39,10 +39,11 @@ class PrivacyFilterService {
     // excludes future ones. Idempotent.
     void shutdown();
 
-    // entity spans scoring >= threshold. False + error on failure (no model
-    // loaded, or an inference error from pf_classify).
+    // entity spans scoring >= threshold, plus the input's token count
+    // (pf_tokenize). False + error on failure (no model loaded, or an
+    // inference error from pf_classify).
     bool classify(const std::string & text, float threshold,
-                  std::vector<Entity> & out, std::string & error);
+                  std::vector<Entity> & out, size_t & n_tokens, std::string & error);
 
     // text with every entity span replaced by "<UPPER_ENTITY_GROUP>".
     bool redact(const std::string & text, float threshold,
